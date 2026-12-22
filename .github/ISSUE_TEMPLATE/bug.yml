@@ -1,0 +1,25 @@
+name: Bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+      description: Do not share OAuth files or tokens.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: Include the link of the video, if it only happens with one.
+  - type: textarea
+    attributes:
+      label: Hardware check
+      description: Paste what `youtube-clips doctor` prints.
+      render: text
+  - type: input
+    attributes:
+      label: Versions
+      placeholder: YouTube Clips 0.2.0, Python 3.14, Fedora 45
+    validations:
+      required: true
