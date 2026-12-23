@@ -18,6 +18,8 @@ from .queue import start_worker
 from .store import Job, account, enqueue, fingerprint
 from .youtube import validate
 
+MIN_LEAD_MINUTES = 10
+
 
 @dataclass(frozen=True)
 class Export:
@@ -39,8 +41,10 @@ def parse_time(value: str) -> float:
                 raise ValueError("This local time is ambiguous. Include a UTC offset, e.g. -03:00.")
         else:
             timestamp = chosen.timestamp()
-        if timestamp < time.time() + 600:
-            raise ValueError("Choose a time at least 10 minutes from now, or enter now.")
+        if timestamp < time.time() + MIN_LEAD_MINUTES * 60:
+            raise ValueError(
+                f"Choose a time at least {MIN_LEAD_MINUTES} minutes from now, or enter now."
+            )
         return timestamp
     except (ValueError, OverflowError, OSError) as error:
         raise ClipsError(f"Invalid posting time: {error}") from error
@@ -130,22 +134,30 @@ def time_label(timestamp: float) -> str:
     )
 
 
-def posting_interval() -> float:
+def check_interval(hours: float, *, start_now: bool) -> None:
+    if not finite_number(hours) or hours < 0:
+        raise ClipsError("Enter zero or a positive number of hours.")
+    if start_now and 0 < hours * 60 < MIN_LEAD_MINUTES:
+        raise ClipsError(
+            f"When starting now, allow at least {MIN_LEAD_MINUTES} minutes between clips "
+            "or enter 0 to post them together."
+        )
+
+
+def posting_interval(*, start_now: bool) -> float:
     while True:
         hours = FloatPrompt.ask("Hours between clips (0 for together)", default=2, console=console)
-        if finite_number(hours) and hours >= 0:
+        try:
+            check_interval(hours, start_now=start_now)
             return hours
-        console.print("Enter zero or a positive number of hours.", style="warning")
+        except ClipsError as error:
+            console.print(str(error), style="warning", markup=False)
 
 
 def posting_times(first: float, interval_hours: float, count: int) -> list[float]:
-    if (
-        not finite_number(first)
-        or first < 0
-        or not finite_number(interval_hours)
-        or interval_hours < 0
-    ):
-        raise ClipsError("Invalid posting time or interval.")
+    if not finite_number(first) or first < 0:
+        raise ClipsError("Invalid posting time.")
+    check_interval(interval_hours, start_now=not first and count > 1)
     start = first or time.time()
     times = [
         0
@@ -175,7 +187,7 @@ def offer_upload(exports: list[Export]) -> None:
     console.print(f"Local time: {datetime.now(UTC).astimezone():%Y-%m-%d %H:%M %Z (%z)}")
     while True:
         first = posting_time("First clip")
-        interval = posting_interval() if len(exports) > 1 else 0
+        interval = posting_interval(start_now=not first) if len(exports) > 1 else 0
         try:
             times = posting_times(first, interval, len(exports))
             break

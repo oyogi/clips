@@ -10,7 +10,7 @@ from ..models import ClipsError, finite_number
 from ..ui import console
 from .accounts import require_account
 from .store import account, database, saved_record
-from .workflow import Export, make_jobs, posting_interval, posting_times, submit
+from .workflow import MIN_LEAD_MINUTES, Export, make_jobs, posting_interval, posting_times, submit
 
 
 @dataclass(frozen=True)
@@ -24,11 +24,14 @@ class Automatic:
         if connected is None or connected.id != self.account_id:
             raise ClipsError("Automatic mode's account changed. Run youtube-clips auto-setup.")
         if not finite_number(self.delay_minutes) or not (
-            self.delay_minutes == 0 or self.delay_minutes >= 10
+            self.delay_minutes == 0 or self.delay_minutes >= MIN_LEAD_MINUTES
         ):
             raise ClipsError("Invalid automatic posting delay. Run youtube-clips auto-setup.")
         first = time.time() + self.delay_minutes * 60 if self.delay_minutes else 0
-        posting_times(first, self.interval_hours, 100)
+        try:
+            posting_times(first, self.interval_hours, 100)
+        except ClipsError as error:
+            raise ClipsError(f"{error} Run youtube-clips auto-setup.") from error
 
     def upload(self, exports: list[Export]) -> None:
         self.validate()
@@ -46,10 +49,10 @@ def configure() -> Automatic:
         delay = IntPrompt.ask(
             "Minutes until the first clip (0 for now)", default=15, console=console
         )
-        if delay == 0 or delay >= 10:
+        if delay == 0 or delay >= MIN_LEAD_MINUTES:
             break
-        console.print("Choose zero or at least 10 minutes.", style="warning")
-    settings = Automatic(connected.id, delay, posting_interval())
+        console.print(f"Choose zero or at least {MIN_LEAD_MINUTES} minutes.", style="warning")
+    settings = Automatic(connected.id, delay, posting_interval(start_now=delay == 0))
     settings.validate()
     if not Confirm.ask(
         "Save this timing for automatic YouTube uploads without review?",

@@ -34,8 +34,11 @@ of `0.5` means 30 minutes; `0` posts the batch together. One clip only needs its
 posting time.
 
 Times use the computer's local timezone, shown in the terminal. An explicit UTC
-offset is also accepted. Future times must be at least ten minutes away. Check
-the generated schedule, then confirm the upload.
+offset is also accepted. Future times must be at least ten minutes away. If
+the first clip goes out `now`, use `0` for all at once or leave at least ten
+minutes before the second clip (for example, `0.25` hours for 15 minutes).
+This also applies to automatic runs with zero delay. Check the generated
+schedule, then confirm the upload.
 
 **All clips upload immediately**, including clips scheduled for later days.
 The queue does not wait for each posting time. Keep the computer online and the

@@ -20,6 +20,7 @@ uv run clips.py
 | Lint | `uv run ruff check .` |
 | Format | `uv run ruff format --check .` |
 | Types | `uv run mypy` |
+| Schedule (offline) | `uv run python -m unittest discover -s tests` |
 | Video tools | `uv run clips.py doctor` |
 
 - Export a clip if the change affects downloading, framing, subtitles or rendering, and
