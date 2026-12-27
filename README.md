@@ -1,106 +1,113 @@
+<div align="center">
+
 # YouTube Clips
 
-Turn a captioned YouTube video into portrait clips in one terminal session.
-Paste a link, send the generated prompt to ChatGPT in your browser, then paste
-its reply back. The app downloads, frames, subtitles and exports the clips.
-Clip creation needs no API key or speech transcription service.
+**Turn a captioned YouTube video into vertical clips with automatic framing and word highlights.**
 
-## Features
+![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776ab?logo=python&logoColor=white)
+[![CI](https://github.com/oyogi/clips/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/oyogi/clips/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-1a5fb4)](LICENSE)
 
-- **1080 × 1920 MP4s**, with large subtitles and a gold highlight on the current word.
-- **Faces framing, by default:** follow one person, stack two with subtitles in
-  the middle, or keep the whole picture on black for crowds and scenes without
-  faces. Layouts hold for at least four seconds and ignore brief detection changes.
-  Choose **Black** to keep the full picture throughout.
-- **Better moment selection:** the prompt compares a wider candidate pool and ranks
-  it for hook, clarity, payoff and retention.
-- **Less waiting:** downloading overlaps the ChatGPT step; encoding uses VA-API
-  when available. Face detection selects a faster GPU backend when supported.
-- **Ready-to-post text:** each MP4 comes with a TXT containing its title,
-  description, hashtags and the full source video title. The prompt and a single
-  clip's publishing text copy to the clipboard automatically.
-- **YouTube publishing:** public uploads, always marked not made for kids. Choose
-  the first posting time and an interval for the remaining clips. Everything
-  uploads now; YouTube handles publication after your computer turns off.
-  Review individual clips or use automatic mode with saved timing.
+[Install](#install) · [First clip](#first-clip) · [GPU support](docs/gpu.md) · [Publishing](docs/publishing.md) · [Português](README.pt-BR.md)
 
-Videos without usable captions are skipped. Word highlight timing is estimated
-from the captions; face tracking detects visible people, not the active speaker.
-Finished files go into `output/`. Source videos and working files are temporary.
+</div>
 
-## Requirements
+Paste a link in the terminal, use ChatGPT in your browser to pick moments from the captions, then bring the selection back as JSON. FFmpeg renders each clip locally as a **1080 × 1920 MP4**. You can stop there without an API key or a connected YouTube channel.
 
-Linux, **Python 3.12+**, and:
+| Framing | When to use it | Result |
+| --- | --- | --- |
+| **Faces** | Interviews and conversations | Follows one face or stacks two views with subtitles in the middle. Keeps the full picture for groups and scenes without faces. |
+| **Black** | Slides, demos and screen recordings | Fits the whole picture on a black background throughout the clip. |
 
-- `ffmpeg` and `ffprobe`, with libass, AAC and H.264 support through VA-API,
-  libx264 or libopenh264.
+Faces tracks visible people and cannot identify the active speaker. It holds a layout for at least four seconds to avoid cutting on brief detection changes. The gold highlight estimates word timing from the original captions.
+
+## Install
+
+Use Linux with **Python 3.12+**. Install the following tools through your distribution.
+
+- `ffmpeg` and `ffprobe` with libass, AAC and H.264 support via VA-API, libx264 or libopenh264.
 - Node.js or Deno for YouTube downloads.
-- `wl-copy`, `xclip`, `xsel`, or system Python with GTK 3 for clipboard support.
+- `wl-copy`, `xclip`, `xsel` or system Python with GTK 3 for clipboard integration. The terminal prints the prompt if it cannot copy it.
 
-The bundled face model is [OpenCV YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet);
-its license is included. GPU detection needs a compute driver separate from the
-video encoder's driver. See [GPU support](docs/gpu.md).
+```bash
+git clone https://github.com/oyogi/clips.git
+cd clips
+```
 
-## Install and run
+With [uv](https://docs.astral.sh/uv/), run the hardware check and start the interactive session.
+
+```bash
+uv run --locked clips.py doctor
+uv run --locked clips.py
+```
+
+<details>
+<summary>Install with pip instead</summary>
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
+youtube-clips doctor
 youtube-clips
 ```
 
-Or use `uv run clips.py`. With dependencies installed, `python clips.py` and
-`python -m clipper` work too. **uv is optional.**
+With dependencies installed, `python clips.py` and `python -m clipper` also work.
 
-Paste ChatGPT's JSON reply and press **Ctrl+D**, or type `END` on a new line and
-press Enter. Everything else is guided in the terminal.
+</details>
 
-| Command | Purpose |
-| --- | --- |
-| `youtube-clips` | Create clips and optionally review and publish |
-| `youtube-clips auto` | Use Faces framing and upload without clip review |
-| `youtube-clips auto-setup` | Change automatic posting timing |
-| `youtube-clips accounts` | Connect or remove your YouTube account |
-| `youtube-clips queue` | Check uploads, cancel jobs or retry failures |
-| `youtube-clips doctor` | Check encoding and face-detection hardware |
+`doctor` checks encoding and face detection separately. VA-API can encode video even when the face detector runs on the CPU. See [GPU support](docs/gpu.md) for drivers and backend selection.
 
-The same commands work after `python clips.py` or `uv run clips.py`.
-Automatic mode still uses your manually pasted ChatGPT reply.
+## First clip
 
-Publishing uses a Google Desktop OAuth client. See [YouTube setup and scheduling](docs/publishing.md).
-Keep the computer online until every upload and schedule is accepted by YouTube.
-The exported MP4 and TXT files are also ready for manual posting elsewhere.
+1. Paste a YouTube URL you have permission to reuse. Videos without usable timed captions are skipped.
+2. Press Enter for one clip or request up to 100. Pick **Faces** or **Black**.
+3. Review the prompt before pasting it into ChatGPT. It includes the video title and timed captions. The source downloads while you select moments.
+4. Paste the JSON reply into the terminal. Press **Ctrl+D** or enter `END` on its own line. If the selection fails validation, paste a corrected reply.
+5. For a local export, decline the upload offer. Open the new timestamped folder under `output/`.
 
-## Build
-
-Python does not need compiling to run. To build a wheel and source archive:
-
-```bash
-python -m pip install build
-python -m build
+```text
+output/
+└── 20261201-143000-123456/
+    ├── clip-01.mp4
+    └── clip-01.txt
 ```
 
-Artifacts are written to `dist/`, including the face model and license notices.
-Building or installing can create `build/` and `youtube_clips.egg-info/`; these
-generated directories are ignored by Git and can be deleted afterward.
+The TXT file contains the title, description, hashtags and full source title. When only one clip succeeds, the app also tries to copy that text to your clipboard. The source download and intermediate files are temporary.
+
+## Optional publishing
+
+> [!WARNING]
+> Uploads request **public** visibility and are marked **not made for kids**. Automatic mode skips clip review and the final confirmation. Opening the queue can restart pending uploads.
+
+Follow the [YouTube setup and scheduling guide](docs/publishing.md) to connect a Google Desktop OAuth client. Keep credentials outside the repository. In the interactive flow you can review the clips and the schedule before confirming.
+
+All uploads start right away. Scheduled videos stay private until their posting time. Keep the computer online and the MP4s in place until YouTube accepts each upload and schedule. Future times must be at least ten minutes away. A missed schedule fails.
+
+| Command | What it does |
+| --- | --- |
+| `youtube-clips` | Create clips, then choose whether to publish |
+| `youtube-clips doctor` | Test the encoder and face detector |
+| `youtube-clips accounts` | Connect, replace or disconnect a channel |
+| `youtube-clips queue` | Check uploads, cancel pending jobs or retry failures |
+| `youtube-clips auto-setup` | Set the first delay and the interval between posts |
+| `youtube-clips auto` | Use Faces and upload the finished clips without review |
+
+With uv, use `uv run --locked clips.py` followed by the same subcommand. Automatic mode still needs the JSON reply you paste in the terminal.
 
 ## Development
 
 ```bash
-uv sync
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
+uv sync --locked
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy
+uv run --locked python -m unittest discover -s tests
+uv build
 ```
 
-Ruff rules are defined in `pyproject.toml`. The project’s Zed settings give that
-file priority over global editor rules, so editor and terminal checks agree.
-Restart the Ruff language server after changing these settings. Docstrings for
-every method, per-file copyright headers, and numeric-literal style rules are
-not required; Ruff's formatter handles layout.
+The scheduling tests run offline. The wheel and source archive in `dist/` include the face model and license notices. Without uv, install `build` in the virtual environment and run `python -m build`. The [project configuration](pyproject.toml) sets the Ruff and mypy rules.
 
-## License
+The bundled [OpenCV YuNet model](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) retains its [MIT license and attribution](clipper/assets/LICENSE-YuNet).
 
-[MIT](LICENSE). The bundled YuNet model retains its original
-[MIT license and attribution](clipper/assets/LICENSE-YuNet).
+[Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/oyogi/clips/issues/new?template=bug.yml) · [Security](SECURITY.md)
