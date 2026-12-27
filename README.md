@@ -4,9 +4,9 @@
 
 **Turn a captioned YouTube video into vertical clips with automatic framing and word highlights.**
 
-![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776ab?logo=python&logoColor=white)
-[![CI](https://github.com/oyogi/clips/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/oyogi/clips/actions/workflows/ci.yml)
-[![License MIT](https://img.shields.io/badge/license-MIT-1a5fb4)](LICENSE)
+<a href="https://github.com/oyogi/clips/actions/workflows/ci.yml"><img src="https://github.com/oyogi/clips/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" align="middle"></a>
+`Python 3.12+`
+[`MIT`](LICENSE)
 
 [Install](#install) · [First clip](#first-clip) · [GPU support](docs/gpu.md) · [Publishing](docs/publishing.md) · [Português](README.pt-BR.md)
 

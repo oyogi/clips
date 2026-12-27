@@ -4,9 +4,9 @@
 
 **Transforme vídeos legendados do YouTube em cortes verticais com enquadramento automático e destaque por palavra.**
 
-![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776ab?logo=python&logoColor=white)
-[![CI](https://github.com/oyogi/clips/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/oyogi/clips/actions/workflows/ci.yml)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-1a5fb4)](LICENSE)
+<a href="https://github.com/oyogi/clips/actions/workflows/ci.yml"><img src="https://github.com/oyogi/clips/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" align="middle"></a>
+`Python 3.12+`
+[`MIT`](LICENSE)
 
 [Instalação](#instalação) · [Primeiro corte](#primeiro-corte) · [GPU](docs/gpu.md) · [Publicação](docs/publishing.md) · [English](README.md)
 
