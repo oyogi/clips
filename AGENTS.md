@@ -22,10 +22,11 @@ uv sync
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
+uv run python -m unittest discover -s tests
 uv run clips.py doctor
 ```
 
-There is no test suite. Try a change in the app and say what you tried.
+The scheduling tests run offline. Try a change in the app and say what you tried.
 
 ## Rules
 
